@@ -9,6 +9,7 @@ dan otomatis melewati remote yang URL push-nya duplikat supaya tidak push dua ka
 
 ```bash
 gitboth "fix: perbaiki typo di README"
+gitboth -m "feat: judul" -m "penjelasan panjang di paragraf kedua"
 gitboth -s "chore: commit yang sudah di-stage saja"
 gitboth -r github "feat: push ke GitHub saja"   # pola nama remote, boleh diulang
 gitboth -c "feat: push lalu pastikan ref remote sama"  # verifikasi setelah push

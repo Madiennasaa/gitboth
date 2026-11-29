@@ -8,6 +8,7 @@ DRY_RUN=0
 CHECK=0
 FORCE=0
 MESSAGE=""
+MSGS=()
 REMOTE_PATTERNS=()
 
 usage() {
@@ -18,7 +19,7 @@ Commit perubahan lalu push branch aktif ke setiap remote unik.
 Remote yang menunjuk URL push yang sama hanya dipush sekali.
 
 Opsi:
-  -m, --message <teks>  pesan commit (boleh juga sebagai argumen posisional)
+  -m, --message <teks>  pesan commit; boleh diulang, tiap -m jadi paragraf baru
   -s, --staged          hanya commit yang sudah di-stage (tanpa 'git add -A')
   -r, --remote <pola>   hanya push remote yang namanya cocok (boleh diulang)
   -c, --check           setelah push, pastikan ref remote sama dengan commit lokal
@@ -40,11 +41,11 @@ while [ $# -gt 0 ]; do
 	case $1 in
 	-m | --message)
 		[ $# -ge 2 ] || die "opsi $1 butuh argumen"
-		MESSAGE=$2
+		MSGS+=("$2")
 		shift 2
 		;;
 	-m?*)
-		MESSAGE=${1#-m}
+		MSGS+=("${1#-m}")
 		shift
 		;;
 	-s | --staged) STAGE_ALL=0; shift ;;
@@ -60,16 +61,24 @@ while [ $# -gt 0 ]; do
 	--)
 		shift
 		[ $# -gt 0 ] || die "pesan commit kosong"
-		MESSAGE=$1
+		MSGS+=("$1")
 		shift
 		;;
 	-*) die "opsi tidak dikenal: $1 (lihat --help)" ;;
 	*)
-		[ -z "$MESSAGE" ] || die "pesan commit ganda: '$MESSAGE' dan '$1'"
-		MESSAGE=$1
+		MSGS+=("$1")
 		shift
 		;;
 	esac
+done
+
+# Tiap potongan pesan dipisah baris kosong (paragraf), seperti `git commit -m a -m b`.
+for part in ${MSGS[@]+"${MSGS[@]}"}; do
+	if [ -z "$MESSAGE" ]; then
+		MESSAGE=$part
+	else
+		MESSAGE+=$'\n\n'"$part"
+	fi
 done
 
 git rev-parse --git-dir >/dev/null 2>&1 || die "bukan repository git"

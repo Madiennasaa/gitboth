@@ -120,6 +120,13 @@ else
 	no "tracking ref remote diperbarui"
 fi
 
+# 13. -m berulang jadi beberapa paragraf
+new_repo
+"$SCRIPT" -m "feat: judul" -m "isi paragraf kedua" >/dev/null 2>&1
+msg=$(git log -1 --format=%B)
+[ "$msg" = $'feat: judul\n\nisi paragraf kedua' ] && ok "-m berulang jadi paragraf" ||
+	no "-m berulang jadi paragraf (dapat: $(tr '\n' '|' <<<"$msg"))"
+
 # 6. bukan repo git -> error
 mkdir -p "$TMP/plain" && cd "$TMP/plain"
 if "$SCRIPT" "x" >/dev/null 2>&1; then no "tolak non-repo"; else ok "tolak non-repo"; fi
