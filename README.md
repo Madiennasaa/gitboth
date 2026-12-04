@@ -27,7 +27,7 @@ gitboth
 
 1. Tolak jalan bila repo sedang merge, cherry-pick, revert, atau rebase.
 2. `git add -A` (kecuali `-s`).
-3. Commit bila ada perubahan; kalau tidak ada, dilewati.
+3. Commit bila ada perubahan; kalau tidak ada, dilewati. Branch yang belum punya commit sama sekali hanya bisa jalan dengan pesan; tanpa perubahan, `gitboth` berhenti dengan error yang jelas.
 4. Push branch aktif ke setiap remote unik dengan `refs/heads/<branch>:refs/heads/<branch>`.
 5. Dengan `-c`, bandingkan `git ls-remote` tiap remote dengan commit lokal; ref yang berbeda dihitung gagal.
 6. Dengan `-f`, push memakai `--force-with-lease=<branch>:<sha remote>`; remote hanya ditimpa kalau belum bergerak, jadi tidak menimpa push orang lain.

@@ -177,6 +177,9 @@ if [ "$STAGE_ALL" -eq 1 ]; then
 fi
 
 if git diff --cached --quiet; then
+	if ! git rev-parse --verify -q "refs/heads/$BRANCH" >/dev/null; then
+		die "branch $BRANCH belum punya commit; jalankan dengan pesan untuk membuat commit pertama"
+	fi
 	printf '%s: tidak ada perubahan untuk di-commit, lanjut push\n' "$PROG"
 else
 	git commit -q -m "$MESSAGE"

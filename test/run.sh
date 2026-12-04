@@ -131,5 +131,28 @@ msg=$(git log -1 --format=%B)
 mkdir -p "$TMP/plain" && cd "$TMP/plain"
 if "$SCRIPT" "x" >/dev/null 2>&1; then no "tolak non-repo"; else ok "tolak non-repo"; fi
 
+# 14. branch belum punya commit: error jelas, bukan fatal git
+rm -rf "$TMP/work" "$TMP/a.git"
+git init -q --bare "$TMP/a.git"
+git init -q -b main "$TMP/work"
+cd "$TMP/work"
+git remote add origin "$TMP/a.git"
+out=$("$SCRIPT" 2>&1) && no "branch kosong ditolak" || {
+	if grep -q "belum punya commit" <<<"$out"; then
+		ok "branch kosong ditolak"
+	else
+		no "branch kosong ditolak (dapat: $out)"
+	fi
+}
+
+# 15. branch kosong tetap bisa commit pertama saat pesan diberikan
+echo "halo" >file.txt
+if "$SCRIPT" "feat: commit pertama" >/dev/null 2>&1 &&
+	[ "$(head_of "$TMP/a.git")" = "$(git rev-parse HEAD)" ]; then
+	ok "commit pertama di branch kosong"
+else
+	no "commit pertama di branch kosong"
+fi
+
 printf '\n%d lulus, %d gagal\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]
